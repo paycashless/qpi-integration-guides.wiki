@@ -2,16 +2,16 @@
 
 1. [What is QR Payment Intent?](https://github.com/paycashless/qpi-integration-guides/wiki#what)
 2. [Creating a QR Payment Intent](https://github.com/paycashless/qpi-integration-guides/wiki#create)
-3. [Handoff method](https://github.com/paycashless/qpi-integration-guides/wiki#handoff)
-4. [Capture method](https://github.com/paycashless/qpi-integration-guides/wiki#capture)
+3. [Handoff method](https://github.com/paycashless/qpi-integration-guides/wiki#handoff-method)
+4. [Capture method](https://github.com/paycashless/qpi-integration-guides/wiki#capture-method)
 
-## What is QR Payment Intent?
+## <a name="what"></a> What is QR Payment Intent?
 The QR Payment Intent is a framework that defines how issuers, acquirers, PSPs and Other financial institutions can securely communicate the intention and complete an instant payment using an encoded QR code.
 The journey starts from the merchant acquirer generating a QR code following the QPI framework, and displaying it to a customer. A customer can decide to scan using native camera app, or scan from within their bank application. Scanning from their native camera app displays a page for them to select their bank from a list, after a successful selection they will be redirected to their bank app for a handoff.
 The issuer needs to decode the QR code payload and display the merchant details and other transaction details to the customer. This can be easily achieved using the QPI libraries or following the QPI framework. 
 After a user confirms the details you can request for amount from the user (if not present in the payload) then authorise the customer using existing authorisation method the customer has with your bank. Once authorised successfully you can process the funds transfer to the merchant.
 
-## Creating a QR Payment Intent
+## <a name="create"></a> Creating a QR Payment Intent
 To create a QR Payment Intent you need to register on the PayCashless platform and obtain a secret key. Then use the QPI library written in the language of your choice to encode the required data objects. The resulting string can now be attached to the PayCashless checkout link along with a SHA512 hash of the string. The constructed link can now be used as the content of a QR code and displayed to customers.
 
 ## Handoff method
