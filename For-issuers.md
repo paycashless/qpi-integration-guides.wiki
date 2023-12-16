@@ -1,10 +1,10 @@
 For financial institutions acting as the consumer's primary bank, commonly referred to as issuers, facilitating the utilisation of QR Payment Intent (QPI) requires the configuration of their mobile banking application. This enables customers to seamlessly conduct QPI payments through the app using deep linking and in-app QR capture functionalities. 
 
 # URL Scheme configuration for deep linking
-There are two types of deep linking the browsable link which uses http:// and https:// schemes then the non-browsable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
+There are two types of deep linking the verifiable link which uses http:// and https:// schemes then the non-verifiable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
 
-## Browsable deep links
-To implement the browsable deep link make sure you are profiled on the PayCashless platform, this will allow your app to be associated with the domain and verify your apps url intents.
+## Verifiable deep links
+To implement the verifiable deep link make sure you are profiled on the PayCashless platform, this will allow your app to be associated with the domain and verify your apps url intents.
 To get you android app associated with the PayCashless domain you need to provide the following:
 
 * `package_name`: the application ID declared in the `build.gradle` file 
@@ -16,7 +16,7 @@ keytool -list -v -keystore my-release-key.keystore
 While for ios you only need to provide your appID which is a combination of you team ID (or Apple app prefix) and the bundle identifier eg. `3XXXXX9M83.io.mainbanc.banking` 3XXXXX9M83 is the team ID and io.mainbanc.banking is the bundle ID.<br>
 After your app is associated with the PayCashless domain there are couple of code configuration to be done on your app code depending on the platform or framework used. We have provided guide for each platform and framework below:
 
-### React native
+### React native verifiable deep links
 1. Installing dependencies<
 Install the `react-native-linking` package
 ```bash
@@ -63,6 +63,189 @@ function DeepLinkHandler() {
 }
 
 export default DeepLinkHandler;
+```
+
+### Ionic verifiable deep links
+1. Install Cordova plugins
+Install the Cordova plugins for handling deep linking
+```bash
+ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=https
+npm install @ionic-native/deeplinks
+```
+
+2. Configure Ionic deep links
+Open src/app/app.module.ts and configure DeepLink
+```ts
+import { Deeplinks } from '@ionic-native/deeplinks/ngx';
+
+constructor(private deeplinks: Deeplinks) {
+  this.deeplinks.route({}).subscribe(match => {
+    // complete handoff here
+    console.log('Received deep link:', match.$link.url);
+  });
+}
+```
+
+### Kotlin verifiable deep links
+1. Declare intent filters in `AndroidManifest.xml`:
+```xml
+<application>
+  <activity android:name=”MainActivity”>
+    <intent-filter android:autoVerify="true">
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.DEFAULT" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="https" />
+      <data android:host="checkout.paycashless.io" />
+    </intent-filter>
+  </activity>
+</application>
+```
+
+2. Handle deep links in code
+```kotlin
+// In your activity
+class MainActivity : AppCompatActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+      setContentView(R.layout.activity_main)
+
+      val intentData: Uri? = intent.data
+      intentData?.let {
+        // complete handoff here
+        Log.d("DeepLink", "Received deep link: $it")
+      }
+  }
+}
+```
+
+### swift verifiable deep links
+1. Handle Deep Links in `AppDelegate.swift`:
+```swift
+func application(_ application: UIApplication,
+    continue userActivity: NSUserActivity,
+    restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool
+{
+    // complete handoff here
+    print("URL = \(userActivity.webpageURL)")
+}
+```
+
+## Non-verifiable deep links
+
+### React native non-verifiable deep links
+1. Installing dependencies<
+Install the `react-native-linking` package
+```bash
+npm install @react-native-community/linking
+```
+
+2. Configure AndroidManifest.xml
+Open android/app/src/main/AndroidManifest.xml and add the following intent filter:
+```xml
+<application>
+  <activity android:name=”MainActivity”>
+    <intent-filter>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="mainbanc" />
+      <data android:host="checkout.paycashless.io" />
+    </intent-filter>
+  </activity>
+</application>
+```
+
+3. Handle the deep link in your code
+Use the `Linking` api in your react native component
+```jsx
+import { useEffect } from 'react';
+import { Linking } from '@react-native-community/linking';
+
+function DeepLinkHandler() {
+  useEffect(() => {
+    const handleDeepLink = async (event) => {
+      // complete handoff process here
+      console.log('Received deep link:', event.url);
+    };
+
+    Linking.addEventListener('url', handleDeepLink);
+
+    return () => {
+      Linking.removeEventListener('url', handleDeepLink);
+    };
+  }, []);
+
+  return null;
+}
+
+export default DeepLinkHandler;
+```
+
+### Ionic non-verifiable deep links
+1. Install Cordova plugins
+Install the Cordova plugins for handling deep linking
+```bash
+ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=mainbanc
+npm install @ionic-native/deeplinks
+```
+
+2. Configure Ionic deep links
+Open src/app/app.module.ts and configure DeepLink
+```ts
+import { Deeplinks } from '@ionic-native/deeplinks/ngx';
+
+constructor(private deeplinks: Deeplinks) {
+  this.deeplinks.route({}).subscribe(match => {
+    // complete handoff here
+    console.log('Received deep link:', match.$link.url);
+  });
+}
+```
+
+### Kotlin non-verifiable deep links
+1. Declare intent filters in `AndroidManifest.xml`:
+```xml
+<application>
+  <activity android:name=”MainActivity”>
+    <intent-filter>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="mainbanc" />
+      <data android:host="checkout.paycashless.io" />
+    </intent-filter>
+  </activity>
+</application>
+```
+
+2. Handle deep links in code
+```kotlin
+// In your activity
+class MainActivity : AppCompatActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+      setContentView(R.layout.activity_main)
+
+      val intentData: Uri? = intent.data
+      intentData?.let {
+        // complete handoff here
+        Log.d("DeepLink", "Received deep link: $it")
+      }
+  }
+}
+```
+
+### swift non-verifiable deep links
+1. Register your scheme in Xcode from the Info tab of your project settings. Update the URL Types section to declare all of the URL schemes your app supports, as shown in the following illustration.
+![image](https://github.com/paycashless/qpi-integration-guides/assets/70570208/709616c4-9cbb-47b4-9614-b346b8c243c4)
+
+2. Handle Deep Links in `AppDelegate.swift`:
+```swift
+func application(_ application: UIApplication,
+                 open url: URL,
+                 options: [UIApplicationOpenURLOptionsKey : Any] = [:] ) -> Bool {
+    // complete handoff here
+    print("URL = \(url)")
+}
 ```
 
 # Completing the Handoff
