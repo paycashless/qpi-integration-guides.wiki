@@ -343,8 +343,9 @@ open **config.xml** and add the following lines;
 </platform>
 ```
 
-2. Configure Ionic deep links
-Open src/app/app.module.ts and configure DeepLink
+3. Configure Ionic deep links <br>
+Open **src/app/app.module.ts** and configure handling DeepLink
+
 ```ts
 import { Deeplinks } from '@ionic-native/deeplinks/ngx';
 
@@ -358,6 +359,7 @@ constructor(private deeplinks: Deeplinks) {
 
 ### <a name="kotlin-non-verifiable"></a> Kotlin non-verifiable deep links
 1. Declare intent filters in `AndroidManifest.xml`:
+
 ```xml
 <application>
   <activity android:name=”MainActivity”>
