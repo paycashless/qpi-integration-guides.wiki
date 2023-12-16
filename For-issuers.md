@@ -312,7 +312,7 @@ npx cap sync
 ```
 
 2. Register your scheme<br>
-edit Info.plist and AndroidManifest.xml to register your custom scheme;
+edit **Info.plist** and **AndroidManifest.xml** to register your custom scheme;
 
 add the code block below to your AndroidManifest.xml to register your scheme on the android platform
 ```xml
@@ -330,7 +330,7 @@ add the code block below to your AndroidManifest.xml to register your scheme on 
 </platform>
 ```
 
-Add this to Info.plist file to register your scheme on the ios platform
+Add this to **Info.plist** file to register your scheme on the ios platform
 ```xml
 <key>CFBundleURLTypes</key>
 <array>
