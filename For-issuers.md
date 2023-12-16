@@ -345,11 +345,10 @@ Add this to Info.plist file to register your scheme on the ios platform
 </array>
 ```
 
-3. Configure Ionic deep links <br>
+3. Handle deep links <br>
 
 ```ts
 import { App } from '@capacitor/app';
-
 
 App.addListener('appUrlOpen', data => {
   // replace mainbanc with your custom scheme name
