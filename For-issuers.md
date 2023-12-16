@@ -304,16 +304,17 @@ export default App;
 ```
 
 ### <a name="ionic-non-verifiable"></a> Ionic non-verifiable deep links
-1. Install Cordova plugins<br>
-Install the Cordova plugins for handling deep linking
+1. Install Capacitor app plugin<br>
+Install the the capacitor app pulgin
 ```bash
-ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=mainbanc
-npm install @ionic-native/deeplinks
+npm install @capacitor/app
+npx cap sync
 ```
 
-2. Update the cordova config<br>
-open **config.xml** and add the following lines;
+2. Register your scheme<br>
+edit Info.plist and AndroidManifest.xml to register your custom scheme;
 
+add the code block below to your AndroidManifest.xml to register your scheme on the android platform
 ```xml
 <platform name="android">
   <config-file parent="/manifest/application" target="AndroidManifest.xml">
@@ -327,34 +328,36 @@ open **config.xml** and add the following lines;
     </activity>
   </config-file>
 </platform>
-<platform name="ios">
-  <config-file parent="CFBundleURLTypes" target="*-Info.plist">
+```
+
+Add this to Info.plist file to register your scheme on the ios platform
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLName</key>
+    <string>com.getcapacitor.capacitor</string>
+    <key>CFBundleURLSchemes</key>
     <array>
-      <dict>
-        <key>CFBundleURLName</key>
-        <string></string>
-        <key>CFBundleURLSchemes</key>
-        <array>
-          <string>mainbanc</string> <!-- Replace with your custom scheme -->
-        </array>
-      </dict>
+      <string>mycustomscheme</string>
     </array>
-  </config-file>
-</platform>
+  </dict>
+</array>
 ```
 
 3. Configure Ionic deep links <br>
-Open **src/app/app.module.ts** and configure handling DeepLink
 
 ```ts
-import { Deeplinks } from '@ionic-native/deeplinks/ngx';
+import { App } from '@capacitor/app';
 
-constructor(private deeplinks: Deeplinks) {
-  this.deeplinks.route({}).subscribe(match => {
+
+App.addListener('appUrlOpen', data => {
+  // replace mainbanc with your custom scheme name
+  if (data.url.startsWith("mainbanc://")) {
     // complete handoff here
-    console.log('Received deep link:', match.$link.url);
-  });
-}
+    console.log('App opened with URL:', data.url);
+  }
+});
 ```
 
 ### <a name="kotlin-non-verifiable"></a> Kotlin non-verifiable deep links
