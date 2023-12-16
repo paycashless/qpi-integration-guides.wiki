@@ -1,7 +1,7 @@
 For financial institutions acting as the consumer's primary bank, commonly referred to as issuers, facilitating the utilisation of QR Payment Intent (QPI) requires the configuration of their mobile banking application. This enables customers to seamlessly conduct QPI payments through the app using deep linking and in-app QR capture functionalities. 
 
 # URL Scheme configuration for deep linking
-There are two types of deep linking the verifiable link which uses http:// and https:// schemes then the non-verifiable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
+There are two types of deep linking the verifiable link which uses the https:// scheme then the non-verifiable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
 
 ## Verifiable deep links
 To implement the verifiable deep link make sure you are profiled on the PayCashless platform, this will allow your app to be associated with the domain and verify your apps url intents.
@@ -13,17 +13,37 @@ To get you android app associated with the PayCashless domain you need to provid
 keytool -list -v -keystore my-release-key.keystore
 ```
 
-While for ios you only need to provide your appID which is a combination of you team ID (or Apple app prefix) and the bundle identifier eg. `3XXXXX9M83.io.mainbanc.banking` 3XXXXX9M83 is the team ID and io.mainbanc.banking is the bundle ID.<br>
+While for ios you only need to provide your appID which is a combination of you team ID (or Apple app prefix) and the bundle identifier eg. **3XXXXX9M83.io.mainbanc.banking** **3XXXXX9M83** is the team ID and **io.mainbanc.banking** is the bundle ID.<br>
 After your app is associated with the PayCashless domain there are couple of code configuration to be done on your app code depending on the platform or framework used. We have provided guide for each platform and framework below:
 
 ### React native verifiable deep links
-1. Installing dependencies<br>
+1. Add associated domain entitlement to your app<br>
+To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
+```
+applinks:checkout.paycashless.io
+```
+
+2. Update Info.plist<br>
+open your Info.plist and add the following configuration
+```xml
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <true/>
+</dict>
+<key>com.apple.developer.associated-domains</key>
+<array>
+    <string>applinks:checkout.paycashless.io</string>
+</array>
+```
+
+3. Installing dependencies<br>
 Install the `react-native-linking` package
 ```bash
 npm install @react-native-community/linking
 ```
 
-2. Configure **AndroidManifest.xml**<br>
+4. Configure **AndroidManifest.xml**<br>
 Open **android/app/src/main/AndroidManifest.xml** and add the following intent filter:
 ```xml
 <application>
@@ -39,30 +59,38 @@ Open **android/app/src/main/AndroidManifest.xml** and add the following intent f
 </application>
 ```
 
-3. Handle the deep link in your code<br>
+5. Handle the deep link in your code<br>
 Use the `Linking` api in your react native component
 ```jsx
 import { useEffect } from 'react';
 import { Linking } from '@react-native-community/linking';
 
-function DeepLinkHandler() {
+function App() {
   useEffect(() => {
-    const handleDeepLink = async (event) => {
-      // complete handoff process here
-      console.log('Received deep link:', event.url);
-    };
+    DeepLinking.addScheme('https://checkout.paycashless.io/');
+    DeepLinking.addRoute('/', (response) => {
+      // complete handoff here
+      console.log('Received deep link:', response.url);
+    });
 
-    Linking.addEventListener('url', handleDeepLink);
+    DeepLinking.getInitialURL().then((url) => {
+      if (url) {
+        // Handle the initial deep link when the app is launched
+        console.log('Received initial deep link:', url);
+      }
+    });
 
     return () => {
-      Linking.removeEventListener('url', handleDeepLink);
+      DeepLinking.removeRoute('/');
     };
   }, []);
 
-  return null;
+  return(
+    // app UI here
+  );
 }
 
-export default DeepLinkHandler;
+export default App;
 ```
 
 ### Ionic verifiable deep links
@@ -159,8 +187,14 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-### swift verifiable deep links<br>
-1. Handle Deep Links in `AppDelegate.swift`:
+### Swift verifiable deep links<br>
+1. Add associated domain entitlement to your app<br>
+To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
+```
+applinks:checkout.paycashless.io
+```
+
+2. Handle Deep Links in `AppDelegate.swift`:
 ```swift
 func application(_ application: UIApplication,
     continue userActivity: NSUserActivity,
@@ -174,13 +208,31 @@ func application(_ application: UIApplication,
 ## Non-verifiable deep links
 
 ### React native non-verifiable deep links
-1. Installing dependencies<
+1. Update **Info.plist** file<br>
+navigate to the ios directory in your react native project and locate the Info.plist file, add the following configuration to the file
+
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLName</key>
+    <string></string>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>mainbanc</string>
+    </array>
+  </dict>
+</array>
+
+```
+
+2. Installing dependencies<br>
 Install the `react-native-linking` package
 ```bash
 npm install @react-native-community/linking
 ```
 
-2. Configure AndroidManifest.xml
+3. Configure **AndroidManifest.xml**<br>
 Open android/app/src/main/AndroidManifest.xml and add the following intent filter:
 ```xml
 <application>
@@ -195,34 +247,40 @@ Open android/app/src/main/AndroidManifest.xml and add the following intent filte
 </application>
 ```
 
-3. Handle the deep link in your code
+4. Handle the deep link in your code<br>
 Use the `Linking` api in your react native component
+
 ```jsx
 import { useEffect } from 'react';
 import { Linking } from '@react-native-community/linking';
 
-function DeepLinkHandler() {
-  useEffect(() => {
-    const handleDeepLink = async (event) => {
-      // complete handoff process here
-      console.log('Received deep link:', event.url);
-    };
+function App() {
+    DeepLinking.addScheme('mainbanc://');
+    DeepLinking.addRoute('/', (response) => {
+      // complete handoff here
+      console.log('Received deep link:', response.url);
+    });
 
-    Linking.addEventListener('url', handleDeepLink);
+    DeepLinking.getInitialURL().then((url) => {
+      if (url) {
+        // Handle the initial deep link when the app is launched
+        console.log('Received initial deep link:', url);
+      }
+    });
 
     return () => {
-      Linking.removeEventListener('url', handleDeepLink);
+      DeepLinking.removeRoute('/path');
     };
   }, []);
 
-  return null;
+  return (); // UI here
 }
 
-export default DeepLinkHandler;
+export default App;
 ```
 
 ### Ionic non-verifiable deep links
-1. Install Cordova plugins
+1. Install Cordova plugins<br>
 Install the Cordova plugins for handling deep linking
 ```bash
 ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=mainbanc
