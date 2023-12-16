@@ -255,6 +255,7 @@ import { useEffect } from 'react';
 import { Linking } from '@react-native-community/linking';
 
 function App() {
+  useEffect(() => {
     DeepLinking.addScheme('mainbanc://');
     DeepLinking.addRoute('/', (response) => {
       // complete handoff here
