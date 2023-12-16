@@ -1,9 +1,17 @@
+1. [URL scheme configuration for deep linking](#url-scheme-config)
+    * [Verifiable deep links](#verifiable-deep-links)
+       * [React native verifiable deep links](#react-native-verifiable)
+2. [Completing the Handoff](#the-handoff)
+    * [Verify signature hash](#verify-signature)
+    * [Decode payload](#decode-payload)
+    * [Display transaction details](#display-transaction-details)
+
 For financial institutions acting as the consumer's primary bank, commonly referred to as issuers, facilitating the utilisation of QR Payment Intent (QPI) requires the configuration of their mobile banking application. This enables customers to seamlessly conduct QPI payments through the app using deep linking and in-app QR capture functionalities. 
 
-# URL Scheme configuration for deep linking
+# <a name="url-scheme-config"></a> URL Scheme configuration for deep linking
 There are two types of deep linking the verifiable link which uses the https:// scheme then the non-verifiable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
 
-## Verifiable deep links
+## <a name="verifiable-deep-links"></a> Verifiable deep links
 To implement the verifiable deep link make sure you are profiled on the PayCashless platform, this will allow your app to be associated with the domain and verify your apps url intents.
 To get you android app associated with the PayCashless domain you need to provide the following:
 
@@ -16,15 +24,17 @@ keytool -list -v -keystore my-release-key.keystore
 While for ios you only need to provide your appID which is a combination of you team ID (or Apple app prefix) and the bundle identifier eg. **3XXXXX9M83.io.mainbanc.banking** **3XXXXX9M83** is the team ID and **io.mainbanc.banking** is the bundle ID.<br>
 After your app is associated with the PayCashless domain there are couple of code configuration to be done on your app code depending on the platform or framework used. We have provided guide for each platform and framework below:
 
-### React native verifiable deep links
+### <a name="react-native-verifiable"></a> React native verifiable deep links
 1. Add associated domain entitlement to your app<br>
 To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
+
 ```
 applinks:checkout.paycashless.io
 ```
 
 2. Update Info.plist<br>
 open your Info.plist and add the following configuration
+
 ```xml
 <key>NSAppTransportSecurity</key>
 <dict>
@@ -39,12 +49,14 @@ open your Info.plist and add the following configuration
 
 3. Installing dependencies<br>
 Install the `react-native-linking` package
+
 ```bash
 npm install @react-native-community/linking
 ```
 
 4. Configure **AndroidManifest.xml**<br>
 Open **android/app/src/main/AndroidManifest.xml** and add the following intent filter:
+
 ```xml
 <application>
   <activity android:name=”MainActivity”>
@@ -61,6 +73,7 @@ Open **android/app/src/main/AndroidManifest.xml** and add the following intent f
 
 5. Handle the deep link in your code<br>
 Use the `Linking` api in your react native component
+
 ```jsx
 import { useEffect } from 'react';
 import { Linking } from '@react-native-community/linking';
@@ -96,6 +109,7 @@ export default App;
 ### Ionic verifiable deep links
 1. Configure associated domains<br>
 Open you **config.xml** in the root of your ionic project add the following lines within the `<widget>` element
+
 ```xml
 <widget ...>
   ...
@@ -347,7 +361,7 @@ func application(_ application: UIApplication,
 }
 ```
 
-# Completing the Handoff
+# <a name="the-handoff"></a> Completing the Handoff
 Once a customer has been successfully navigated from the PayCashless checkout to your app you'll need to complete the handoff securely using the following steps in your logic.
 
 ## Verify signature hash
@@ -375,7 +389,7 @@ function verifySignature(url: string) {
 }
 ```
 
-## Decode payload
+## <a name="decode-payload"></a> Decode payload
 If the signature is verified and valid you can proceed to decode the payload and extract the merchant details and other payment details. Check the code below;
 
 ```ts
@@ -390,7 +404,7 @@ function decodePayload(url: string) {
 }
 ```
 
-## Display transaction details
+## <a name="display-transaction-details"></a> Display transaction details
 This is the final step before customer authorises the transaction. It is advised you do a name resolution on the merchant account number before displaying the details. Some of the required details to display are merchant name, merchant account name, amount (if present), merchant  city, currency and narration.
 check the image below for design inspiration using apple pay.
 
