@@ -348,6 +348,48 @@ func application(_ application: UIApplication,
 ```
 
 # Completing the Handoff
+Once a customer has been successfully navigated from the PayCashless checkout to your app you'll need to complete the handoff securely using the following steps in your logic.
+
 ## Verify signature hash
+The url will always contain 2 parameters `qr` and `signature_hash` like this mainbanc://checkout.paycahsless.com?qr={...}&signature={...} you're to verify the signature hash using the public key issued to you on the PayCashless platform. Check the code below for sample verification;
+
+```ts
+import crypto from 'crypto';
+import { getParamsFromUrl } from './utils'; 
+
+function verifySignature(url: string) {
+  const publicKey = "..."; // this can be fetched from keychain or your server
+  const { qr, signature } = getParamsFromUrl(url);
+  const verifier = crypto.createVerify('SHA256');
+  verifier.write(qr);
+  verifier.end();
+
+  const isSignatureValid = verifier.verify(publicKey, signature, 'base64');
+  if (isSignatureValid) {
+    console.log('Signature is valid.');
+  } else {
+    console.log('Signature is invalid.');
+  }
+}
+```
+
 ## Decode payload
+If the signature is verified and valid you can proceed to decode the payload and extract the merchant details and other payment details. Check the code below;
+
+```ts
+import { QrPaymentIntent } from '@paycashless/qpi.js';
+import { getParamsFromUrl } from './utils'; 
+
+function decodePayload(url: string) {
+  const { qr } = getParamsFromUrl(url);
+  const qpi = new QrPaymentIntent();
+  const payload = qpi.decode(qr);
+  console.log(payload.merchantAccount)
+}
+```
+
 ## Display transaction details
+This is the final step before customer authorises the transaction. It is advised you do a name resolution on the merchant account number before displaying the details. Some of the required details to display are merchant name, merchant account name, amount (if present), merchant  city, currency and narration.
+check the image below for design inspiration using apple pay.
+
+<img width="312" alt="Screenshot 2023-12-16 at 19 33 59" src="https://github.com/paycashless/qpi-integration-guides/assets/70570208/a4b0eb3b-18ae-4044-b03f-cb92e352e65c">
