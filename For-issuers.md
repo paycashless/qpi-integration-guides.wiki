@@ -311,6 +311,38 @@ ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=ma
 npm install @ionic-native/deeplinks
 ```
 
+2. Update the cordova config<br>
+open **config.xml** and add the following lines;
+
+```xml
+<platform name="android">
+  <config-file parent="/manifest/application" target="AndroidManifest.xml">
+    <activity android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="mainbanc" /> <!-- Replace with your custom scheme -->
+      </intent-filter>
+    </activity>
+  </config-file>
+</platform>
+<platform name="ios">
+  <config-file parent="CFBundleURLTypes" target="*-Info.plist">
+    <array>
+      <dict>
+        <key>CFBundleURLName</key>
+        <string></string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>mainbanc</string> <!-- Replace with your custom scheme -->
+        </array>
+      </dict>
+    </array>
+  </config-file>
+</platform>
+```
+
 2. Configure Ionic deep links
 Open src/app/app.module.ts and configure DeepLink
 ```ts
