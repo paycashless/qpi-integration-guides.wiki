@@ -17,14 +17,14 @@ While for ios you only need to provide your appID which is a combination of you 
 After your app is associated with the PayCashless domain there are couple of code configuration to be done on your app code depending on the platform or framework used. We have provided guide for each platform and framework below:
 
 ### React native verifiable deep links
-1. Installing dependencies<
+1. Installing dependencies<br>
 Install the `react-native-linking` package
 ```bash
 npm install @react-native-community/linking
 ```
 
-2. Configure AndroidManifest.xml
-Open android/app/src/main/AndroidManifest.xml and add the following intent filter:
+2. Configure **AndroidManifest.xml**<br>
+Open **android/app/src/main/AndroidManifest.xml** and add the following intent filter:
 ```xml
 <application>
   <activity android:name=”MainActivity”>
@@ -39,7 +39,7 @@ Open android/app/src/main/AndroidManifest.xml and add the following intent filte
 </application>
 ```
 
-3. Handle the deep link in your code
+3. Handle the deep link in your code<br>
 Use the `Linking` api in your react native component
 ```jsx
 import { useEffect } from 'react';
@@ -66,28 +66,67 @@ export default DeepLinkHandler;
 ```
 
 ### Ionic verifiable deep links
-1. Install Cordova plugins
-Install the Cordova plugins for handling deep linking
-```bash
-ionic cordova plugin add cordova-plugin-customurlscheme --variable URL_SCHEME=https
-npm install @ionic-native/deeplinks
+1. Configure associated domains<br>
+Open you **config.xml** in the root of your ionic project add the following lines within the `<widget>` element
+```xml
+<widget ...>
+  ...
+  <platform name="ios">
+    <edit-config file="*-Info.plist" mode="merge" target="NSAppTransportSecurity">
+      <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+      </dict>
+    </edit-config>
+    <config-file parent="com.apple.developer.associated-domains" target="*-Info.plist">
+      <array>
+        <string>applinks:checkout.paycashless.io</string>
+      </array>
+    </config-file>
+  </platform>
+  <platform name="android">
+    <allow-navigation href="https://checkout.paycashless.io" />
+  </platform>
+</widget>
 ```
 
-2. Configure Ionic deep links
-Open src/app/app.module.ts and configure DeepLink
-```ts
-import { Deeplinks } from '@ionic-native/deeplinks/ngx';
+2. handle link navigation in your ionic app<br>
+Open **src/app/services/link-handler.service.ts** and handle navigation
 
-constructor(private deeplinks: Deeplinks) {
-  this.deeplinks.route({}).subscribe(match => {
-    // complete handoff here
-    console.log('Received deep link:', match.$link.url);
-  });
+```ts
+@Injectable({
+  providedIn: 'root'
+})
+export class LinkHandlerService {
+  constructor(private router: Router, private platform: Platform) {
+    this.handleDeepLink();
+  }
+
+  private handleDeepLink() {
+    this.platform.ready().then(() => {
+      // Universal Links (iOS)
+      if (this.platform.is('ios')) {
+        (window as any).handleOpenURL = (url: string) => {
+          // complete handoff here
+        };
+      }
+
+      // App Links (Android)
+      if (this.platform.is('android')) {
+        document.addEventListener('deviceready', () => {
+          (window as any).UniversalLinks.subscribe('handleOpenURL', (event: any) => {
+            // complete handoff here
+          });
+        });
+      }
+    });
+  }
 }
 ```
 
-### Kotlin verifiable deep links
+### Kotlin verifiable deep links<br>
 1. Declare intent filters in `AndroidManifest.xml`:
+
 ```xml
 <application>
   <activity android:name=”MainActivity”>
@@ -103,6 +142,7 @@ constructor(private deeplinks: Deeplinks) {
 ```
 
 2. Handle deep links in code
+
 ```kotlin
 // In your activity
 class MainActivity : AppCompatActivity() {
@@ -119,7 +159,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-### swift verifiable deep links
+### swift verifiable deep links<br>
 1. Handle Deep Links in `AppDelegate.swift`:
 ```swift
 func application(_ application: UIApplication,
