@@ -1,6 +1,14 @@
 1. [URL scheme configuration for deep linking](#url-scheme-config)
     * [Verifiable deep links](#verifiable-deep-links)
        * [React native verifiable deep links](#react-native-verifiable)
+       * [Ionic verifiable deep links](#ionic-verifiable)
+       * [Kotlin verifiable deep links](#kotlin-verifiable)
+       * [Swift verifiable deep links](#swift-verifiable)
+    * [Non-verifiable deep links](#non-verifiable-deep-links)
+       * [React native non-verifiable deep links](#react-native-non-verifiable)
+       * [Ionic non-verifiable deep links](#ionic-non-verifiable)
+       * [Kotlin non-verifiable deep links](#kotlin-non-verifiable)
+       * [Swift non-verifiable deep links](#swift-non-verifiable)
 2. [Completing the Handoff](#the-handoff)
     * [Verify signature hash](#verify-signature)
     * [Decode payload](#decode-payload)
@@ -106,7 +114,7 @@ function App() {
 export default App;
 ```
 
-### Ionic verifiable deep links
+### <a name="ionic-verifiable"></a> Ionic verifiable deep links
 1. Configure associated domains<br>
 Open you **config.xml** in the root of your ionic project add the following lines within the `<widget>` element
 
@@ -166,7 +174,7 @@ export class LinkHandlerService {
 }
 ```
 
-### Kotlin verifiable deep links<br>
+### <a name="kotlin-verifiable"></a> Kotlin verifiable deep links<br>
 1. Declare intent filters in `AndroidManifest.xml`:
 
 ```xml
@@ -201,7 +209,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-### Swift verifiable deep links<br>
+### <a name="swift-verifiable"></a> Swift verifiable deep links<br>
 1. Add associated domain entitlement to your app<br>
 To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
 ```
@@ -220,8 +228,9 @@ func application(_ application: UIApplication,
 ```
 
 ## Non-verifiable deep links
+Ensure you replace "mainbanc" with you scheme name in the examples below. It's supposed to be a sample name for a faux bank.
 
-### React native non-verifiable deep links
+### <a name="react-native-non-verifiable"></a> React native non-verifiable deep links
 1. Update **Info.plist** file<br>
 navigate to the ios directory in your react native project and locate the Info.plist file, add the following configuration to the file
 
@@ -294,7 +303,7 @@ function App() {
 export default App;
 ```
 
-### Ionic non-verifiable deep links
+### <a name="ionic-non-verifiable"></a> Ionic non-verifiable deep links
 1. Install Cordova plugins<br>
 Install the Cordova plugins for handling deep linking
 ```bash
@@ -315,7 +324,7 @@ constructor(private deeplinks: Deeplinks) {
 }
 ```
 
-### Kotlin non-verifiable deep links
+### <a name="kotlin-non-verifiable"></a> Kotlin non-verifiable deep links
 1. Declare intent filters in `AndroidManifest.xml`:
 ```xml
 <application>
@@ -347,7 +356,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-### swift non-verifiable deep links
+### <a name="swift-non-verifiable"></a> swift non-verifiable deep links
 1. Register your scheme in Xcode from the Info tab of your project settings. Update the URL Types section to declare all of the URL schemes your app supports, as shown in the following illustration.
 ![image](https://github.com/paycashless/qpi-integration-guides/assets/70570208/709616c4-9cbb-47b4-9614-b346b8c243c4)
 
@@ -366,7 +375,7 @@ Once a customer has been successfully navigated from the PayCashless checkout to
 
 ## <a name="verify-signature"></a> Verify signature hash
 The url will always contain 2 parameters `qr` and `signature_hash` like this <br>
-mainbanc://checkout.paycahsless.com?qr={...}&signature_hash={...} <br>
+> mainbanc://checkout.paycahsless.com?qr={...}&signature_hash={...} <br>
 you're to verify the signature hash using the public key issued to you on the PayCashless platform. Check the code below for sample verification;
 
 ```ts
