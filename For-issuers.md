@@ -375,7 +375,7 @@ Once a customer has been successfully navigated from the PayCashless checkout to
 
 ## <a name="verify-signature"></a> Verify signature hash
 The url will always contain 2 parameters `qr` and `signature_hash` like this <br>
-> mainbanc://checkout.paycahsless.com?qr={...}&signature_hash={...} 
+> mainbanc://checkout.paycashless.com?qr={...}&signature_hash={...} 
 
 
 you're to verify the signature hash using the public key issued to you on the PayCashless platform. Check the code below for sample verification;
