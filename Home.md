@@ -16,7 +16,7 @@ To create a QR Payment Intent you need to register on the PayCashless platform a
 
 ## Handoff method
 As an issuer, to successfully handle a QR Payment Intent handoff on your mobile app you need to register on the PayCashless platform and obtain a public key, select a URL scheme for your app eg. for a bank called mainbanc the scheme can be `mainbanc://`, make sure the scheme is also configured properly on your application. After a successful registration your bank will be listed on the PayCashless checkout page and your app users will be redirected whenever they want to complete a payment using a link like this:<br> 
-`mainbanc://checkout.paycashless.io?qr={encoded_data_objects}&signature_hash={signed_payload}`<br>
+`mainbanc://checkout.paycashless.com?qr={encoded_data_objects}&signature={signed_payload}`<br>
 Whenever there is an intent handoff your code logic will need to verify the `signature_hash` parameter from the URL using public key obtained from the PayCashless platform, if verified successfully you can then decode the `qr` parameter using one of the provided libraries.
 [Learn more](https://github.com/paycashless/qpi-integration-guides/wiki/for-issuers)
 
