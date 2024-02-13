@@ -15,7 +15,7 @@ After a user confirms the details and inputs an amount (if not present in the pa
 To create a PayCashless QR you need to register on the PayCashless platform as a merchant acquirer and obtain a secret key, then proceed with the following steps:
 1. Make a request to the create token endpoint to tokenise your QR payload
 2. Use the QPI library to encode the token obtained from above request along with other required data objects 
-3. Attach the encoded data objects to the `qr` search param in this url https://checkout.paycashless.com?qr={encoded_data_objects}&referer={your_website}
+3. Attach the encoded data objects to the `qr` search param in this url https://checkout.paycashless.com?qr={encoded_data_objects}&referer={issuer_referer_key}
 
 ## Handoff method
 As an issuer, to successfully handle a QR Payment Intent handoff on your mobile app you need to register on the PayCashless platform and obtain a public key, select a URL scheme for your app eg. for a bank called "mainbanc" the scheme can be `mainbanc://`, make sure the scheme is also configured properly on your application. After a successful registration your bank will be listed on the PayCashless checkout page and your app users will be redirected whenever they want to complete a payment using a link like this:<br> 
