@@ -9,13 +9,16 @@
 The QR Payment Intent is a framework that defines how issuers, acquirers, PSPs and Other financial institutions can securely communicate the intention and complete an instant payment using an encoded QR code.<br>
 The journey starts from the merchant acquirer generating a QR code following the QPI framework, and displaying it to a customer. A customer can decide to scan using native camera app, or scan from within their bank application. Scanning from their native camera app displays a page for them to select their bank from a list, after a successful selection they will be redirected to their bank app (handoff).
 The issuer needs to decode the QR code payload and display the merchant details and other transaction details to the customer. This can be easily achieved using the QPI libraries or following the QPI framework.<br>
-After a user confirms the details you can request the customer to input an amount if not present in the payload, then authorise the customer using existing authorisation method the customer has with your bank. Once authorised successfully you can process the funds transfer to the merchant. All transfer details are contained in the data objects.
+After a user confirms the details and inputs an amount (if not present in the payload), the issuer then request for authorisation from the customer using existing authorisation method the customer has with the bank. Once authorised successfully you can process the funds transfer to the merchant and send a confirmation message to the PayCashless API. All transfer details are contained in the data objects.
 
-## <a name="create"></a> Creating a QR Payment Intent
-To create a QR Payment Intent you need to register on the PayCashless platform and obtain a secret key. Then use the QPI library written in the language of your choice to encode the required data objects. The resulting string can now be attached to the PayCashless checkout link along with a SHA512 hash of the string. The constructed link can now be used as the content of a QR code and displayed to customers.
+## <a name="create"></a> Creating a PayCashless QR
+To create a PayCashless QR you need to register on the PayCashless platform as a merchant acquirer and obtain a secret key, then proceed with the following steps:
+1. Make a request to the create token endpoint to tokenise your QR payload
+2. Use the QPI library to encode the token obtained from above request along with other required data objects 
+3. Attach the encoded data objects to the `qr` search param in this url https://checkout.paycashless.com?qr={encoded_data_objects}&referer={your_website}
 
 ## Handoff method
-As an issuer, to successfully handle a QR Payment Intent handoff on your mobile app you need to register on the PayCashless platform and obtain a public key, select a URL scheme for your app eg. for a bank called mainbanc the scheme can be `mainbanc://`, make sure the scheme is also configured properly on your application. After a successful registration your bank will be listed on the PayCashless checkout page and your app users will be redirected whenever they want to complete a payment using a link like this:<br> 
+As an issuer, to successfully handle a QR Payment Intent handoff on your mobile app you need to register on the PayCashless platform and obtain a public key, select a URL scheme for your app eg. for a bank called "mainbanc" the scheme can be `mainbanc://`, make sure the scheme is also configured properly on your application. After a successful registration your bank will be listed on the PayCashless checkout page and your app users will be redirected whenever they want to complete a payment using a link like this:<br> 
 `mainbanc://checkout.paycashless.com?qr={encoded_data_objects}&signature={signed_payload}`<br>
 Whenever there is an intent handoff your code logic will need to verify the `signature_hash` parameter from the URL using public key obtained from the PayCashless platform, if verified successfully you can then decode the `qr` parameter using one of the provided libraries.
 [Learn more](https://github.com/paycashless/qpi-integration-guides/wiki/for-issuers)
