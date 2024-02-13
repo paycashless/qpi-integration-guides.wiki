@@ -14,7 +14,7 @@
     * [Decode payload](#decode-payload)
     * [Display transaction details](#display-transaction-details)
 
-For financial institutions acting as the consumer's primary bank, commonly referred to as issuers, facilitating the utilisation of QR Payment Intent (QPI) requires the configuration of their mobile banking application. This enables customers to seamlessly conduct QPI payments through the app using deep linking and in-app QR capture functionalities. 
+For financial institutions acting as the payer's bank, commonly referred to as issuers, facilitating the utilisation of QR Payment Intent (QPI) requires the configuration of their mobile banking application. This enables customers to seamlessly conduct QPI payments through the app using deep linking and in-app QR capture functionalities. 
 
 # <a name="url-scheme-config"></a> URL Scheme configuration for deep linking
 There are two types of deep linking the verifiable link which uses the https:// scheme then the non-verifiable one which uses a custom scheme eg. mainbanc://. As best practice it is required you implement both for enhanced security and versatility.
@@ -37,7 +37,7 @@ After your app is associated with the PayCashless domain there are couple of cod
 To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
 
 ```
-applinks:checkout.paycashless.io
+applinks:checkout.paycashless.com
 ```
 
 2. Update Info.plist<br>
@@ -51,7 +51,7 @@ open your Info.plist and add the following configuration
 </dict>
 <key>com.apple.developer.associated-domains</key>
 <array>
-    <string>applinks:checkout.paycashless.io</string>
+    <string>applinks:checkout.paycashless.com</string>
 </array>
 ```
 
@@ -73,7 +73,7 @@ Open **android/app/src/main/AndroidManifest.xml** and add the following intent f
       <category android:name="android.intent.category.DEFAULT" />
       <category android:name="android.intent.category.BROWSABLE" />
       <data android:scheme="https" />
-      <data android:host="checkout.paycashless.io" />
+      <data android:host="checkout.paycashless.com" />
     </intent-filter>
   </activity>
 </application>
@@ -88,7 +88,7 @@ import { Linking } from '@react-native-community/linking';
 
 function App() {
   useEffect(() => {
-    DeepLinking.addScheme('https://checkout.paycashless.io/');
+    DeepLinking.addScheme('https://checkout.paycashless.com/');
     DeepLinking.addRoute('/', (response) => {
       // complete handoff here
       console.log('Received deep link:', response.url);
@@ -130,12 +130,12 @@ Open you **config.xml** in the root of your ionic project add the following line
     </edit-config>
     <config-file parent="com.apple.developer.associated-domains" target="*-Info.plist">
       <array>
-        <string>applinks:checkout.paycashless.io</string>
+        <string>applinks:checkout.paycashless.com</string>
       </array>
     </config-file>
   </platform>
   <platform name="android">
-    <allow-navigation href="https://checkout.paycashless.io" />
+    <allow-navigation href="https://checkout.paycashless.com" />
   </platform>
 </widget>
 ```
@@ -185,7 +185,7 @@ export class LinkHandlerService {
       <category android:name="android.intent.category.DEFAULT" />
       <category android:name="android.intent.category.BROWSABLE" />
       <data android:scheme="https" />
-      <data android:host="checkout.paycashless.io" />
+      <data android:host="checkout.paycashless.com" />
     </intent-filter>
   </activity>
 </application>
@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
 1. Add associated domain entitlement to your app<br>
 To set up the entitlement in your app, open the target’s Signing & Capabilities tab in Xcode and add the Associated Domains capability. Use the format below
 ```
-applinks:checkout.paycashless.io
+applinks:checkout.paycashless.com
 ```
 
 2. Handle Deep Links in `AppDelegate.swift`:
@@ -264,7 +264,7 @@ Open android/app/src/main/AndroidManifest.xml and add the following intent filte
       <action android:name="android.intent.action.VIEW" />
       <category android:name="android.intent.category.BROWSABLE" />
       <data android:scheme="mainbanc" />
-      <data android:host="checkout.paycashless.io" />
+      <data android:host="checkout.paycashless.com" />
     </intent-filter>
   </activity>
 </application>
@@ -339,7 +339,7 @@ Add this to **Info.plist** file to register your scheme on the ios platform
     <string>com.getcapacitor.capacitor</string>
     <key>CFBundleURLSchemes</key>
     <array>
-      <string>mycustomscheme</string>
+      <string>mainbanc</string>
     </array>
   </dict>
 </array>
@@ -369,7 +369,7 @@ App.addListener('appUrlOpen', data => {
       <action android:name="android.intent.action.VIEW" />
       <category android:name="android.intent.category.BROWSABLE" />
       <data android:scheme="mainbanc" />
-      <data android:host="checkout.paycashless.io" />
+      <data android:host="checkout.paycashless.com" />
     </intent-filter>
   </activity>
 </application>
@@ -409,9 +409,9 @@ func application(_ application: UIApplication,
 # <a name="the-handoff"></a> Completing the Handoff
 Once a customer has been successfully navigated from the PayCashless checkout to your app you'll need to complete the handoff securely using the following steps in your logic.
 
-## <a name="verify-signature"></a> Verify signature hash
+## <a name="verify-signature"></a> Verify signature
 The url will always contain 2 parameters `qr` and `signature_hash` like this <br>
-> mainbanc://checkout.paycashless.com?qr={...}&signature_hash={...} 
+> mainbanc://checkout.paycashless.com?qr={...}&signature={...} 
 
 
 you're to verify the signature hash using the public key issued to you on the PayCashless platform. Check the code below for sample verification;
